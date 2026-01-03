@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
-import 'terms_and_condtions.dart'; // Make sure this matches your file name exactly
-
-// void main() {
-//   runApp(const MaterialApp(
-//     debugShowCheckedModeBanner: false,
-//     home: CreateAccountScreen(),
-//   ));
-// }
+import 'terms_and_condtions.dart';
+import 'email_confirm.dart'; // <--- Linked your new file here!
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({super.key});
@@ -58,12 +52,20 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       setState(() => _isLoading = true);
 
       // TODO: BACKEND - Add your Firebase Registration Logic Here
+      // We simulate a network delay of 2 seconds
       await Future.delayed(const Duration(seconds: 2));
 
       if (mounted) {
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Frontend Demo: Account Created!'), backgroundColor: Colors.green),
+        
+        // --- NAVIGATION TO EMAIL CONFIRMATION ---
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => EmailVerificationScreen(
+              email: _emailController.text.trim(), // Pass the email to the next screen
+            ),
+          ),
         );
       }
     }
@@ -194,7 +196,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                     color: Colors.blueAccent, fontWeight: FontWeight.bold,
                                     decoration: TextDecoration.underline, decorationColor: Colors.blueAccent,
                                   ),
-                                  // --- UPDATED NAVIGATION LOGIC HERE ---
                                   recognizer: TapGestureRecognizer()
                                     ..onTap = () {
                                       Navigator.push(
