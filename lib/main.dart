@@ -301,7 +301,7 @@ class _LoginPageState extends State<LoginPage> {
 
                         _buildBigSocialButton(
                           text: "Continue with Facebook",
-                          imagePath: 'assets/images/facebook.png',
+                          imagePath: 'assets/facebook.png',
                           fallbackIcon: Icons.facebook,
                           onTap: () {
                              debugPrint("Facebook Login Tapped");

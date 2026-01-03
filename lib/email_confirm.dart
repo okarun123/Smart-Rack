@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'home.dart'; // Import your Home/Dashboard screen
-// Import your Login screen if you prefer to go there instead
+import 'signup.dart'; // Ensure this points to your actual Login Screen file
 
 class EmailVerificationScreen extends StatefulWidget {
-  final String email; // Pass the email for context (optional)
+  final String email;
 
   const EmailVerificationScreen({super.key, this.email = "your email"});
 
@@ -22,7 +21,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     super.dispose();
   }
 
-  // --- LOGIC: VERIFY CODE (DATABASE READY) ---
+  // --- LOGIC: VERIFY CODE ---
   Future<void> _verifyCode() async {
     String code = _codeController.text.trim();
 
@@ -36,32 +35,82 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
     setState(() => _isLoading = true);
 
-    // 2. TODO: REAL BACKEND - Verify code with Firebase/API
-    /*
-    try {
-      await Auth().verifyEmailCode(widget.email, code);
-    } catch (e) {
-      // Handle error
-    }
-    */
-
-    // 3. SIMULATION (Wait 2 seconds)
+    // 2. SIMULATE API CALL (Wait 2 seconds)
+    // In a real app, you would verify against Firebase/Database here
     await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    // 4. Success -> Navigate to Home or Login
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Email Verified Successfully!"), backgroundColor: Colors.green),
+    // 3. SHOW SUCCESS MODAL (Instead of SnackBar)
+    _showSuccessModal();
+  }
+
+  // --- LOGIC: SHOW SUCCESS MODAL & REDIRECT ---
+  void _showSuccessModal() {
+    showDialog(
+      context: context,
+      barrierDismissible: false, // User cannot click outside to close
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min, // Shrink to fit content
+              children: [
+                // Green Checkmark Circle
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF22C55E), // Success Green
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.check, color: Colors.white, size: 40),
+                ),
+                const SizedBox(height: 24),
+                
+                // Title
+                const Text(
+                  "Account Verified!",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E2339),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                
+                // Subtitle
+                const Text(
+                  "Redirecting to login...",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF5A6175),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
 
-    // Navigate to Home Screen (remove all previous routes to prevent back button issues)
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => const HomeScreen()), 
-      (route) => false,
-    );
+    // 4. AUTO NAVIGATION AFTER DELAY
+    Future.delayed(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      
+      // Close the dialog first
+      Navigator.pop(context); 
+      
+      // Navigate to Login Screen (Remove all back history)
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const CreateAccountScreen()), 
+        (route) => false,
+      );
+    });
   }
 
   // --- LOGIC: RESEND CODE ---
@@ -74,7 +123,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB), // Light grey background
+      backgroundColor: const Color(0xFFF8F9FB), 
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -89,7 +138,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // --- WHITE CARD CONTAINER ---
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
@@ -108,24 +156,17 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   children: [
                     const Text(
                       "Verify Email",
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E2339),
-                      ),
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF1E2339)),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      "Enter the 6-digit code sent to your email",
+                    Text(
+                      "Enter the 6-digit code sent to\n${widget.email}",
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF5A6175),
-                      ),
+                      style: const TextStyle(fontSize: 14, color: Color(0xFF5A6175), height: 1.5),
                     ),
                     const SizedBox(height: 32),
 
-                    // --- INPUT FIELD ---
+                    // Input Field
                     TextField(
                       controller: _codeController,
                       keyboardType: TextInputType.number,
@@ -134,11 +175,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                       style: const TextStyle(
                         fontSize: 24, 
                         fontWeight: FontWeight.bold, 
-                        letterSpacing: 8, // Spaces out the numbers like the design
+                        letterSpacing: 8, 
                         color: Color(0xFF1E2339)
                       ),
                       decoration: InputDecoration(
-                        counterText: "", // Hides the "0/6" counter
+                        counterText: "", 
                         hintText: "123456",
                         hintStyle: TextStyle(fontSize: 24, letterSpacing: 8, color: Colors.grey.shade300),
                         contentPadding: const EdgeInsets.symmetric(vertical: 16),
@@ -155,7 +196,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
                     const SizedBox(height: 32),
 
-                    // --- VERIFY BUTTON ---
+                    // Verify Button
                     SizedBox(
                       width: double.infinity,
                       height: 55,
@@ -175,7 +216,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
                     const SizedBox(height: 24),
 
-                    // --- RESEND CODE ---
+                    // Resend Code
                     GestureDetector(
                       onTap: _resendCode,
                       child: const Text(
